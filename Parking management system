@@ -1,0 +1,130 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_PARK 5    // Total parking spots
+#define MAX_QUEUE 10  // Waiting queue size
+
+// Parking lot stack
+typedef struct {
+    int vehicle[MAX_PARK];
+    int top;
+} ParkingStack;
+
+// Waiting queue
+typedef struct {
+    int vehicle[MAX_QUEUE];
+    int front, rear;
+} WaitingQueue;
+
+// Initialize parking and queue
+ParkingStack parking = {.top = -1};
+WaitingQueue queue = {.front = -1, .rear = -1};
+
+// Function prototypes
+int isParkingFull();
+int isParkingEmpty();
+int isQueueFull();
+int isQueueEmpty();
+void parkVehicle(int v);
+void removeVehicle();
+void displayParking();
+void enqueue(int v);
+int dequeue();
+
+// ===== Main =====
+int main() {
+    int choice, vehicle;
+    while (1) {
+        printf("\n=== Parking Management System ===\n");
+        printf("1. Park Vehicle\n2. Remove Vehicle\n3. Show Parking Status\n4. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1:
+                printf("Enter vehicle number: ");
+                scanf("%d", &vehicle);
+                parkVehicle(vehicle);
+                break;
+            case 2:
+                removeVehicle();
+                break;
+            case 3:
+                displayParking();
+                break;
+            case 4:
+                exit(0);
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+    return 0;
+}
+
+// ===== Parking Stack Functions =====
+int isParkingFull() { return parking.top == MAX_PARK - 1; }
+int isParkingEmpty() { return parking.top == -1; }
+
+void parkVehicle(int v) {
+    if (!isParkingFull()) {
+        parking.vehicle[++parking.top] = v;
+        printf("Vehicle %d parked successfully.\n", v);
+    } else {
+        if (!isQueueFull()) {
+            enqueue(v);
+            printf("Parking full! Vehicle %d added to waiting queue.\n", v);
+        } else {
+            printf("Parking and queue full! Vehicle %d cannot be parked.\n", v);
+        }
+    }
+}
+
+void removeVehicle() {
+    if (!isParkingEmpty()) {
+        int v = parking.vehicle[parking.top--];
+        printf("Vehicle %d exited from parking.\n", v);
+        if (!isQueueEmpty()) {
+            int next = dequeue();
+            parking.vehicle[++parking.top] = next;
+            printf("Vehicle %d moved from waiting queue to parking.\n", next);
+        }
+    } else {
+        printf("Parking is empty!\n");
+    }
+}
+
+void displayParking() {
+    printf("\n--- Parking Lot ---\n");
+    if (isParkingEmpty()) {
+        printf("Parking empty.\n");
+    } else {
+        for (int i = parking.top; i >= 0; i--) {
+            printf("Spot %d -> Vehicle %d\n", i+1, parking.vehicle[i]);
+        }
+    }
+
+    printf("\n--- Waiting Queue ---\n");
+    if (isQueueEmpty()) {
+        printf("No vehicles waiting.\n");
+    } else {
+        for (int i = queue.front; i <= queue.rear; i++) {
+            printf("Vehicle %d ", queue.vehicle[i]);
+        }
+        printf("\n");
+    }
+}
+
+// ===== Waiting Queue Functions =====
+int isQueueFull() { return queue.rear == MAX_QUEUE - 1; }
+int isQueueEmpty() { return queue.front == -1 || queue.front > queue.rear; }
+
+void enqueue(int v) {
+    if (isQueueFull()) return;
+    if (queue.front == -1) queue.front = 0;
+    queue.vehicle[++queue.rear] = v;
+}
+
+int dequeue() {
+    if (isQueueEmpty()) return -1;
+    return queue.vehicle[queue.front++];
+}
